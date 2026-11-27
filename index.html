@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arquitectura de Computadoras | Ana Sofía García López - TecNM Saltillo</title>
+    <!-- Favicon institucional -->
+    <link rel="icon" type="image/png" href="assets/logo-its.png">
+    <!-- FontAwesome para iconos idénticos al link -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* =========================================
+           ESTILOS GENERALES Y VARIABLES
+           ========================================= */
+        :root {
+            --bg-principal: #121212;
+            --bg-tarjeta: #1c1c1c;
+            --bg-tarjeta-hover: #252525;
+            --bg-modal: #181818;
+            --color-dorado: #c5a059;
+            --color-dorado-hover: #dfb76c;
+            --color-texto: #f4f4f4;
+            --color-texto-secundario: #aaaaaa;
+            --color-texto-suave: #cccccc;
+            --borde-suave: #2a2a2a;
+            --borde-dorado: rgba(197, 160, 89, 0.4);
+            --sombra-tarjeta: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-principal);
+            color: var(--color-texto);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* =========================================
+           BARRA DE NAVEGACIÓN
+           ========================================= */
+        .barra-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(18, 18, 18, 0.95);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--borde-suave);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 30px;
+        }
+
+        .logo-nav {
+            color: var(--color-dorado);
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-nav img {
+            height: 36px;
+            width: auto;
+            object-fit: contain;
+            background: transparent;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5));
+        }
+
+        .logo-nav span {
+            color: #ffffff;
+            font-weight: 300;
+        }
+
+        .menu-nav {
+            display: flex;
+            list-style: none;
+            gap: 18px;
+        }
+
+        .menu-nav a {
+            color: var(--color-texto-suave);
+            text-decoration: none;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .menu-nav a:hover, .menu-nav a.active {
+            color: var(--color-dorado);
+        }
+
+        /* =========================================
+           PORTADA / HERO PRINCIPAL (PARECIDO A LA REFERENCIA)
+           ========================================= */
+        .portada {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(rgba(0, 0, 0, 0.80), rgba(0, 0, 0, 0.90)),
+                        url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTG8-uphMVl1Kz2NBl7b73vbD-12dc5XpgwbV8IR_NXEw&s=10') center/cover no-repeat;
+            padding: 50px 20px 40px 20px;
+            border-bottom: 3px solid var(--color-dorado);
+            position: relative;
+        }
+
+        /* LOGOTIPOS CON FONDO TRANSPARENTE EN LA PARTE SUPERIOR */
+        .logos-cabecera {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .logo-institucion {
+            height: 85px;
+            max-width: 260px;
+            object-fit: contain;
+            background: transparent;
+            border: none;
+            filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.8));
+            transition: transform 0.3s ease;
+        }
+
+        .logo-institucion:hover {
+            transform: scale(1.04);
+        }
+
+        .separador-logos {
+            width: 2px;
+            height: 65px;
+            background: rgba(197, 160, 89, 0.4);
+            border-radius: 2px;
+        }
+
+        .badge-dominio-publico {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(46, 204, 113, 0.12);
+            border: 1px solid rgba(46, 204, 113, 0.4);
+            color: #2ecc71;
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .portada h1 {
+            font-size: clamp(2.2rem, 5.5vw, 3.5rem);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 300;
+            margin-bottom: 12px;
+            color: #ffffff;
+            line-height: 1.2;
+        }
+
+        .portada h1 span {
+            color: var(--color-dorado);
+            font-weight: 400;
+        }
+
+        .portada-sub {
+            max-width: 850px;
+            color: var(--color-texto-suave);
+            font-size: 1.05rem;
+            font-weight: 300;
+            letter-spacing: 0.3px;
+            line-height: 1.7;
+            margin: 0 auto 25px auto;
+        }
+
+        .portada-sub strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Botones del Hero */
+        .botones-hero {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-hero {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-hero-dorado {
+            background-color: var(--color-dorado);
+            color: #121212;
+        }
+
+        .btn-hero-dorado:hover {
+            background-color: var(--color-dorado-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 14px rgba(197, 160, 89, 0.4);
+        }
+
+        .btn-hero-outline {
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-hero-outline:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--color-dorado);
+            color: var(--color-dorado);
+            transform: translateY(-2px);
+        }
+
+        /* =========================================
+           CONTENEDOR PRINCIPAL
+           ========================================= */
+        .contenedor {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 50px 20px;
+        }
+
+        /* =========================================
+           SECCIONES Y FILAS DE TARJETAS (PRÁCTICAS Y TAREAS EN FILA)
+           ========================================= */
+        .seccion-bloque {
+            margin-top: 2.5rem;
+            margin-bottom: 4.5rem;
+        }
+
+        .titulo-seccion-dorado {
+            text-align: center;
+            font-size: 1.8rem;
+            color: var(--color-dorado);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 300;
+            margin-bottom: 2.2rem;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .titulo-seccion-dorado::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 2px;
+            background-color: var(--color-dorado);
+        }
+
+        /* Fila de Tarjetas para Prácticas y Tareas */
+        .module-grid-fila {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .module-card {
+            background-color: var(--bg-tarjeta);
+            border: 1px solid var(--borde-suave);
+            border-top: 3px solid var(--color-dorado);
+            border-radius: 8px;
+            padding: 22px;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-decoration: none;
+            color: var(--color-texto);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .module-card:hover {
+            transform: translateY(-4px);
+            background-color: var(--bg-tarjeta-hover);
+            border-top-color: var(--color-dorado-hover);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .module-card h3 {
+            font-size: 1.25rem;
+            color: #ffffff;
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .module-card h3 i {
+            color: var(--color-dorado);
+            font-size: 1.15rem;
+        }
+
+        .module-card p {
+            font-size: 0.92rem;
+            color: var(--color-texto-secundario);
+            margin-bottom: 0;
+            line-height: 1.5;
+        }
+
+        /* Tarjetas de Tareas en Cuadrícula 2x2 */
+        .module-grid-tareas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        /* =========================================
+           RÚBRICA DE EVALUACIÓN (PARECIDA A LA REFERENCIA)
+           ========================================= */
+        .seccion-rubrica-caja {
+            margin-top: 3rem;
+            margin-bottom: 4.5rem;
+            padding: 2.5rem;
+            background: #181818;
+            border-radius: 12px;
+            border: 1px solid var(--borde-suave);
+            box-shadow: var(--sombra-tarjeta);
+        }
+
+        .seccion-rubrica-caja h2 {
+            text-align: center;
+            font-size: 1.8rem;
+            color: var(--color-dorado);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 300;
+            margin-bottom: 2rem;
+        }
+
+        .rubrica-fila-porcentajes {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 3rem;
+        }
+
+        .rubrica-col-tarjeta {
+            text-align: center;
+            flex: 1;
+            max-width: 340px;
+            min-width: 260px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            border-radius: 10px;
+            border: 1px solid var(--borde-dorado);
+            transition: transform 0.3s ease;
+        }
+
+        .rubrica-col-tarjeta:hover {
+            transform: translateY(-4px);
+        }
+
+        .rubrica-col-tarjeta .num-porcentaje {
+            font-size: 3.8rem;
+            font-weight: 800;
+            color: var(--color-dorado);
+            margin-bottom: 0.4rem;
+            line-height: 1;
+            text-shadow: 0 0 15px rgba(197, 160, 89, 0.3);
+        }
+
+        .rubrica-col-tarjeta h3 {
+            font-size: 1.35rem;
+            color: #ffffff;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .rubrica-col-tarjeta p {
+            color: var(--color-texto-secundario);
+            font-size: 0.95rem;
+            margin-bottom: 0;
+        }
+
+        /* =========================================
+           SECCIÓN DEL TEMARIO DETALLADO (EXACTAMENTE IGUAL AL LINK)
+           ========================================= */
+        .seccion-temario-completo {
+            margin-top: 4.5rem;
+            margin-bottom: 5rem;
+        }
+
+        .seccion-temario-completo h2.titulo-seccion-centro {
+            text-align: center;
+            font-size: 2rem;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .seccion-temario-completo h2.titulo-seccion-centro span {
+            color: var(--color-dorado);
+        }
+
+        .seccion-temario-completo p.sub-seccion-centro {
+            text-align: center;
+            color: var(--color-texto-secundario);
+            font-size: 0.95rem;
+            margin-bottom: 35px;
+        }
+
+        /* Pestañas del Temario */
+        .temario-tabs-nav {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            background: #1e1e1e;
+            border: 1px solid var(--borde-suave);
+            color: var(--color-texto-suave);
+            padding: 10px 22px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--color-dorado);
+            color: var(--color-dorado);
+        }
+
+        .tab-btn.activo {
+            background: var(--color-dorado);
+            color: #121212;
+            border-color: var(--color-dorado);
+            box-shadow: 0 4px 12px rgba(197, 160, 89, 0.35);
+        }
+
+        .temario-panel {
+            display: none;
+            background: #171717;
+            border: 1px solid var(--borde-suave);
+            border-radius: 10px;
+            padding: 35px 30px;
+            box-shadow: var(--sombra-tarjeta);
+            animation: fadeIn 0.35s ease;
+        }
+
+        .temario-panel.activo {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .temario-panel h1.unidad-titulo {
+            font-size: 1.85rem;
+            color: #ffffff;
+            margin-bottom: 20px;
+            font-weight: 400;
+            border-bottom: 2px solid var(--color-dorado);
+            padding-bottom: 12px;
+        }
+
+        .temario-panel h1.unidad-titulo span {
+            color: var(--color-dorado);
+        }
+
+        .temario-panel p.intro-texto {
+            font-size: 1.02rem;
+            color: var(--color-texto-suave);
+            line-height: 1.8;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 16px 20px;
+            border-radius: 6px;
+            border-left: 3px solid var(--color-dorado);
+        }
+
+        .tema-bloque-exacto {
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px dashed #2a2a2a;
+        }
+
+        .tema-bloque-exacto:last-child {
+            border-bottom: none;
+        }
+
+        .tema-bloque-exacto h2 {
+            font-size: 1.45rem;
+            color: var(--color-dorado);
+            margin-bottom: 14px;
+            font-weight: 500;
+        }
+
+        .tema-bloque-exacto h3 {
+            font-size: 1.2rem;
+            color: #ffffff;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+
+        .tema-bloque-exacto h4 {
+            font-size: 1.1rem;
+            color: #ffffff;
+            margin-top: 14px;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .tema-bloque-exacto h5 {
+            font-size: 0.98rem;
+            color: var(--color-dorado);
+            margin-top: 12px;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .tema-subnivel {
+            margin-left: 14px;
+            padding-left: 14px;
+            border-left: 2px solid rgba(197, 160, 89, 0.25);
+            margin-top: 8px;
+            margin-bottom: 16px;
+        }
+
+        .tema-bloque-exacto p {
+            font-size: 0.96rem;
+            color: #cccccc;
+            line-height: 1.7;
+            margin-bottom: 10px;
+        }
+
+        .tema-bloque-exacto p strong {
+            color: #ffffff;
+        }
+
+        .caja-en-pocas-palabras {
+            background: rgba(197, 160, 89, 0.08);
+            border-left: 3px solid var(--color-dorado);
+            padding: 8px 14px;
+            border-radius: 4px;
+            margin: 8px 0 16px 0;
+            font-size: 0.92rem;
+            color: #e8d7b3;
+        }
+
+        /* =========================================
+           MODAL VISOR DE DOCUMENTO (DESDE LAPTOP)
+           ========================================= */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(6px);
+            z-index: 999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.activo {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-caja {
+            background-color: var(--bg-modal);
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            border-radius: 8px;
+            border: 1px solid var(--borde-suave);
+            border-top: 4px solid var(--color-dorado);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.activo .modal-caja {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 18px 25px;
+            border-bottom: 1px solid var(--borde-suave);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #141414;
+        }
+
+        .modal-header-info h3 {
+            font-size: 1.3rem;
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        .modal-header-info p {
+            font-size: 0.85rem;
+            color: var(--color-dorado);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .modal-cerrar-btn {
+            background: transparent;
+            border: none;
+            color: var(--color-texto-secundario);
+            font-size: 1.8rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: color 0.2s;
+            padding: 5px 10px;
+        }
+
+        .modal-cerrar-btn:hover {
+            color: var(--color-dorado);
+        }
+
+        .modal-body {
+            padding: 22px 25px;
+            overflow-y: auto;
+            color: var(--color-texto-suave);
+            line-height: 1.7;
+        }
+
+        .visor-laptop-barra {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #202020;
+            padding: 10px 16px;
+            border-radius: 6px;
+            border-left: 3px solid var(--color-dorado);
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .visor-laptop-barra .info-archivo {
+            font-size: 0.88rem;
+            color: #ffffff;
+        }
+
+        .visor-laptop-barra .info-archivo strong {
+            color: var(--color-dorado);
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .marco-visor-documento {
+            width: 100%;
+            height: 520px;
+            border: 1px solid var(--borde-suave);
+            border-radius: 6px;
+            background-color: #242424;
+        }
+
+        .modal-footer {
+            padding: 15px 25px;
+            background: #141414;
+            border-top: 1px solid var(--borde-suave);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn-accion-modal {
+            padding: 9px 20px;
+            border-radius: 4px;
+            font-size: 0.84rem;
+            cursor: pointer;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-modal-dorado {
+            background-color: var(--color-dorado);
+            color: #121212;
+        }
+
+        .btn-modal-dorado:hover {
+            background-color: var(--color-dorado-hover);
+        }
+
+        .btn-modal-cerrar {
+            background: #282828;
+            color: #ffffff;
+            border: 1px solid #444444;
+        }
+
+        .btn-modal-cerrar:hover {
+            background: #333333;
+            border-color: var(--color-dorado);
+            color: var(--color-dorado);
+        }
+
+        /* =========================================
+           PIE DE PÁGINA
+           ========================================= */
+        footer {
+            text-align: center;
+            padding: 40px 20px 30px 20px;
+            background-color: #0a0a0a;
+            color: #888888;
+            font-size: 0.88rem;
+            border-top: 1px solid #222222;
+        }
+
+        .footer-logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 16px;
+        }
+
+        .footer-logos img {
+            height: 48px;
+            background: transparent;
+            opacity: 0.85;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+
+        footer p {
+            margin-bottom: 6px;
+        }
+
+        footer span {
+            color: var(--color-dorado);
+        }
+
+        /* =========================================
+           RESPONSIVIDAD
+           ========================================= */
+        @media (max-width: 850px) {
+            .barra-nav {
+                flex-direction: column;
+                gap: 12px;
+                padding: 12px 15px;
+            }
+            .menu-nav {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px;
+            }
+            .logos-cabecera {
+                gap: 15px;
+            }
+            .logo-institucion {
+                height: 65px;
+            }
+            .separador-logos {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <nav class="barra-nav">
+        <a href="#" class="logo-nav">
+            <img src="assets/logo-its.png" alt="ITS Logo">
+            <span>Arquitectura de Computadoras</span>
+        </a>
+        <ul class="menu-nav">
+            <li><a href="#inicio"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li><a href="#practicas"><i class="fa-solid fa-flask"></i> Prácticas</a></li>
+            <li><a href="#rubrica"><i class="fa-solid fa-chart-pie"></i> Rúbrica</a></li>
+            <li><a href="#tareas"><i class="fa-solid fa-file-lines"></i> Tareas</a></li>
+            <li><a href="#temario-completo"><i class="fa-solid fa-book-open"></i> Temario Completo</a></li>
+        </ul>
+    </nav>
+
+    <!-- PORTADA CON LOGOS SIN FONDO BLANCO -->
+    <header class="portada" id="inicio">
+        
+        <!-- LOGOS EN LA PARTE SUPERIOR (FONDO TRANSPARENTE) -->
+        <div class="logos-cabecera">
+            <img src="assets/logo-tecnm.png" alt="Tecnológico Nacional de México" class="logo-institucion">
+            <div class="separador-logos"></div>
+            <img src="assets/logo-its.png" alt="Instituto Tecnológico de Saltillo" class="logo-institucion">
+        </div>
+
+        <h1>Arquitectura de <span>Computadoras</span></h1>
+        
+        <p class="portada-sub">
+            Página web del <strong>Proyecto Final</strong> de la materia Arquitectura de Computadoras del semestre <strong>Agosto - Diciembre 2026</strong>. Hecha por <strong>Ana Sofía García López</strong>, estudiante de la carrera de <strong>Ing. en Sistemas Computacionales</strong> en el <strong>Instituto Tecnológico de Saltillo</strong>, impartida por el profesor <strong>Miguel Maldonado Leza</strong>.
+        </p>
+
+        <div class="botones-hero">
+            <a href="https://saltillo.tecnm.mx/" target="_blank" class="btn-hero btn-hero-outline">
+                <i class="fa-solid fa-globe"></i> Portal Oficial TecNM Saltillo
+            </a>
+            <a href="#practicas" class="btn-hero btn-hero-dorado">
+                <i class="fa-solid fa-flask"></i> Ver Prácticas
+            </a>
+            <a href="#tareas" class="btn-hero btn-hero-outline">
+                <i class="fa-solid fa-file-lines"></i> Ver Tareas
+            </a>
+            <a href="#temario-completo" class="btn-hero btn-hero-outline">
+                <i class="fa-solid fa-book"></i> Ver Temario Completo
+            </a>
+        </div>
+    </header>
+
+    <main class="contenedor">
+
+        <!-- ========================================================
+             SECCIÓN DE PRÁCTICAS EN FILA (IGUAL QUE TAREAS)
+             ======================================================== -->
+        <section class="seccion-bloque" id="practicas">
+            <h2 class="titulo-seccion-dorado">Prácticas</h2>
+            <div class="module-grid-fila">
+                <div class="module-card" onclick="abrirDocumento('practica1')">
+                    <h3><i class="fa-solid fa-file-pdf"></i> Práctica 1</h3>
+                    <p>Reporte de la Práctica 1. Haz clic para abrir el archivo PDF y ver los detalles.</p>
+                </div>
+                <div class="module-card" onclick="abrirDocumento('practica2')">
+                    <h3><i class="fa-solid fa-file-pdf"></i> Práctica 2</h3>
+                    <p>Reporte de la Práctica 2. Haz clic para abrir el archivo PDF y ver los detalles.</p>
+                </div>
+                <div class="module-card" onclick="abrirDocumento('practica3')">
+                    <h3><i class="fa-solid fa-file-pdf"></i> Práctica 3</h3>
+                    <p>Reporte de la Práctica 3. Haz clic para abrir el archivo PDF y ver los detalles.</p>
+                </div>
+                <div class="module-card" onclick="abrirDocumento('practica4')">
+                    <h3><i class="fa-solid fa-file-pdf"></i> Práctica 4</h3>
+                    <p>Reporte de la Práctica 4. Haz clic para abrir el archivo PDF y ver los detalles.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             RÚBRICA DE EVALUACIÓN (PARECIDA A LA REFERENCIA)
+             ======================================================== -->
+        <section class="seccion-rubrica-caja" id="rubrica">
+            <h2>Rúbrica de Evaluación</h2>
+            <div class="rubrica-fila-porcentajes">
+                <div class="rubrica-col-tarjeta">
+                    <div class="num-porcentaje">60%</div>
+                    <h3>Proyecto Final</h3>
+                    <p>Desarrollo de la Página Web</p>
+                </div>
+                <div class="rubrica-col-tarjeta">
+                    <div class="num-porcentaje">40%</div>
+                    <h3>Exámenes y Prácticas</h3>
+                    <p>Evaluación Continua</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             SECCIÓN DE TAREAS EN FILA (IGUAL QUE PRÁCTICAS)
+             ======================================================== -->
+        <section class="seccion-bloque" id="tareas">
+            <h2 class="titulo-seccion-dorado">Tareas</h2>
+            <div class="module-grid-fila">
+                <div class="module-card" onclick="abrirDocumento('tarea1')">
+                    <h3><i class="fa-solid fa-file-pdf"></i> Tarea 1</h3>
+                    <p>Diseño de equipos de cómputo. Haz clic para abrir el archivo PDF con los detalles de la Tarea 1.</p>
+                </div>
+                <div class="module-card" onclick="abrirDocumento('tarea2')">
+                    <h3><i class="fa-solid fa-file-pdf"></i> Tarea 2</h3>
+                    <p>Gamas de equipos de cómputo. Haz clic para abrir el archivo PDF con los detalles de la Tarea 2.</p>
+                </div>
+                <div class="module-card" onclick="abrirDocumento('tarea3')">
+                    <h3><i class="fa-solid fa-file-pdf"></i> Tarea 3</h3>
+                    <p>Procesadores. Haz clic para abrir el archivo PDF con los detalles de la Tarea 3.</p>
+                </div>
+                <div class="module-card" onclick="abrirDocumento('tarea4')">
+                    <h3><i class="fa-solid fa-file-pdf"></i> Tarea 4</h3>
+                    <p>Cotización de equipos de cómputo. Haz clic para abrir el archivo PDF con los detalles de la Tarea 4.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             TEMARIO COMPLETO (EXACTAMENTE IGUAL AL CONTENIDO DEL LINK)
+             ======================================================== -->
+        <section class="seccion-temario-completo" id="temario-completo">
+            <h2 class="titulo-seccion-centro">Temario <span>Oficial Completo</span></h2>
+            <p class="sub-seccion-centro">Contenido temático detallado y conceptual idéntico al programa del curso.</p>
+
+            <!-- Selector de Pestañas de Unidades -->
+            <div class="temario-tabs-nav">
+                <button class="tab-btn activo" onclick="cambiarTab(1)">Unidad 1</button>
+                <button class="tab-btn" onclick="cambiarTab(2)">Unidad 2</button>
+                <button class="tab-btn" onclick="cambiarTab(3)">Unidad 3</button>
+                <button class="tab-btn" onclick="cambiarTab(4)">Unidad 4</button>
+            </div>
+
+            <!-- PANEL UNIDAD 1 -->
+            <div class="temario-panel activo" id="panel-u1">
+                <h1 class="unidad-titulo">Unidad 1: <span>Arquitecturas de Cómputo</span></h1>
+                
+                <p class="intro-texto">
+                    <strong>Introducción:</strong> La arquitectura de computadoras define los principios, modelos y relaciones lógicas que rigen la operación de un sistema informático. En esta unidad se abordan los modelos de arquitecturas clásicas, segmentadas y de multiprocesamiento, así como el análisis detallado de sus componentes fundamentales: CPU, ALU, registros, buses, subsistemas de memoria, módulos de entrada/salida y el mecanismo de interrupciones.
+                </p>
+
+                <!-- 1.1 -->
+                <div class="tema-bloque-exacto">
+                    <h2>1.1 Modelos de Arquitecturas de Cómputo</h2>
+                    
+                    <h3>1.1.1 Clásicas</h3>
+                    <p><strong>Definición:</strong> La arquitectura clásica (modelo Von Neumann, 1945) se caracteriza por almacenar tanto los programas (instrucciones) como los datos en una misma memoria principal compartida. La CPU accede a dicha memoria a través de un bus común, ejecutando las instrucciones de forma estrictamente secuencial: busca una instrucción, la decodifica y la ejecuta. Aunque revolucionó la computación moderna, introduce el denominado «cuello de botella de Von Neumann» debido al ancho de banda limitado entre la memoria y el procesador.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Datos y programas comparten la misma memoria física y se procesan paso a paso en secuencia.</div>
+
+                    <h3>1.1.2 Segmentadas</h3>
+                    <p><strong>Definición:</strong> La arquitectura segmentada (conocida como <em>Pipelining</em> o cauce de instrucciones) descompone el ciclo de instrucción en varias etapas independientes (búsqueda, decodificación, cálculo de operandos, ejecución y escritura). Cada etapa trabaja simultáneamente en una instrucción distinta, funcionando como una línea de producción en serie. Esto permite completar una instrucción en cada ciclo de reloj una vez lleno el cauce, aumentando sustancialmente el rendimiento global sin elevar excesivamente la frecuencia de reloj.</p>
+                    <div class="caja-en-pocas-palabras"><strong>De forma simple:</strong> Funciona como una línea de ensamblaje: mientras una instrucción se ejecuta, la siguiente ya se está decodificando.</div>
+
+                    <h3>1.1.3 De Multiprocesamiento</h3>
+                    <p><strong>Definición:</strong> Modelo arquitectónico que integra dos o más unidades centrales de procesamiento (o núcleos) que cooperan en la ejecución concurrente de múltiples flujos de instrucciones (MIMD). Pueden compartir un espacio global de memoria (sistemas fuertemente acoplados) o contar con memorias locales comunicadas por redes de alta velocidad (sistemas débilmente acoplados), logrando un rendimiento superior y tolerancia a fallos ante cargas de trabajo masivas.</p>
+                    <div class="caja-en-pocas-palabras"><strong>Dicho de otra manera:</strong> Varios procesadores trabajando juntos para resolver muchas tareas a la vez con mayor rapidez.</div>
+                </div>
+
+                <!-- 1.2 -->
+                <div class="tema-bloque-exacto">
+                    <h2>1.2 Análisis de los Componentes</h2>
+                    <p><strong>Definición:</strong> Estudio detallado de los elementos de hardware que integran un computador, desglosando la estructura del procesador, memorias, periféricos de entrada/salida, canales de buses y los mecanismos de control e interrupciones.</p>
+
+                    <!-- 1.2.1 -->
+                    <h3>1.2.1 Arquitecturas</h3>
+                    <div class="tema-subnivel">
+                        <h4>1.2.1.1 Unidad Central de Procesamiento (CPU)</h4>
+                        <p><strong>Definición:</strong> El circuito integrado primordial encargado de interpretar y ejecutar las instrucciones de los programas, coordinar la temporización y sincronización de todo el hardware y dirigir el flujo de información en la computadora.</p>
+                        <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> El cerebro principal de la computadora que coordina y ejecuta todas las tareas.</div>
+
+                        <h4>1.2.1.2 Unidad Aritmética Lógica (ALU)</h4>
+                        <p><strong>Definición:</strong> Circuito digital combinacional dentro de la CPU diseñado para realizar operaciones aritméticas elementales (sumas, restas, multiplicaciones) y operaciones lógicas booleanas (AND, OR, NOT, XOR, comparaciones de magnitud y desplazamientos de bits).</p>
+                        <div class="caja-en-pocas-palabras"><strong>Más sencillo:</strong> La calculadora ultrarrápida del procesador.</div>
+
+                        <h4>1.2.1.3 Registros</h4>
+                        <p><strong>Definición:</strong> Celdas de memoria estática de muy alta velocidad ubicadas dentro del silicio de la CPU. Almacenan temporalmente operandos, direcciones de memoria activas, resultados inmediatos y palabras de estado del sistema con tiempos de acceso casi instantáneos.</p>
+                        <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Pequeñas memorias internas superveloces para guardar datos de uso inmediato.</div>
+
+                        <h4>1.2.1.4 Buses</h4>
+                        <p><strong>Definición:</strong> Canales de líneas conductoras físicas por donde viajan las señales eléctricas digitales en paralelo o en serie, comunicando internamente la CPU con la memoria y los módulos del sistema.</p>
+                        <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Las autopistas internas por donde viajan los datos dentro de la máquina.</div>
+                    </div>
+
+                    <!-- 1.2.2 -->
+                    <h3>1.2.2 Memoria</h3>
+                    <div class="tema-subnivel">
+                        <h4>1.2.2.1 Conceptos Básicos del Manejo de la Memoria</h4>
+                        <p><strong>Definición:</strong> Principios teóricos que rigen la jerarquía de memoria (equilibrio entre costo, capacidad y velocidad de acceso). Incluye el espacio de direccionamiento lógico vs. físico, la volatilidad y los principios de localidad espacial (acceder a posiciones cercanas) y localidad temporal (reutilizar datos recientemente accedidos).</p>
+                        <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Reglas y técnicas para almacenar y acceder a la información con la mayor rapidez y eficiencia.</div>
+
+                        <h4>1.2.2.2 Memoria Principal</h4>
+                        <p><strong>Definición:</strong> Dispositivo semiconductor de almacenamiento direccionable directamente por la CPU. Se compone de memoria RAM (Random Access Memory, volátil, de lectura y escritura rápida donde corren los programas activos) y memoria ROM/Flash (no volátil, que guarda el firmware de inicio como la BIOS/UEFI).</p>
+                        <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> El espacio de trabajo en vivo donde se cargan los programas abiertos mientras el equipo está encendido.</div>
+
+                        <h4>1.2.2.3 Memoria Caché</h4>
+                        <p><strong>Definición:</strong> Memoria ultrarrápida basada en celdas SRAM ubicada entre el procesador y la RAM principal. Almacena temporalmente los bloques de instrucciones y datos más solicitados para reducir el tiempo medio de acceso. Se estructura en niveles jerárquicos: L1 (la más veloz, dentro de cada núcleo), L2 y L3 (de mayor capacidad, compartida entre núcleos).</p>
+                        <div class="caja-en-pocas-palabras"><strong>De forma simple:</strong> Memoria superrápida que evita que el procesador tenga que esperar a la memoria RAM común.</div>
+                    </div>
+
+                    <!-- 1.2.3 -->
+                    <h3>1.2.3 Manejo de la Entrada/Salida</h3>
+                    <div class="tema-subnivel">
+                        <h4>1.2.3.1 Módulos de Entrada/Salida</h4>
+                        <p><strong>Definición:</strong> Circuitos de interfaz que permiten la comunicación bidireccional entre el bus interno de la computadora y los periféricos externos, adaptando niveles de voltaje dispares, formatos de datos y velocidades de transferencia asíncronas.</p>
+                        <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Los adaptadores y traductores que permiten a la computadora comunicarse con teclados, pantallas, discos y redes.</div>
+
+                        <h4>1.2.3.2 Entrada/Salida Programada</h4>
+                        <p><strong>Definición:</strong> Modalidad en la que la CPU toma el control directo de cada byte o palabra transferida, ejecutando un bucle de comprobación activa continua (técnica de <em>polling</em> o poleo) hasta que el dispositivo indica estar listo, consumiendo valiosos ciclos del procesador.</p>
+                        <div class="caja-en-pocas-palabras"><strong>Más sencillo:</strong> La CPU se queda preguntando una y otra vez si el dispositivo ya terminó.</div>
+
+                        <h4>1.2.3.3 Entrada/Salida Mediante Interrupciones</h4>
+                        <p><strong>Definición:</strong> Método eficiente donde la CPU solicita una operación de E/S y continúa ejecutando otras tareas. Cuando el periférico finaliza la transferencia o requiere servicio, envía una señal de interrupción hardware (IRQ), provocando que la CPU atienda la solicitud sin perder tiempo ocioso.</p>
+                        <div class="caja-en-pocas-palabras"><strong>Dicho de otra manera:</strong> El dispositivo le toca la puerta a la CPU cuando termina, liberándola de esperas inútiles.</div>
+
+                        <h4>1.2.3.4 Acceso Directo a Memoria (DMA)</h4>
+                        <p><strong>Definición:</strong> Controlador especializado de hardware (DMAC) que asume el control del bus del sistema para transferir bloques enteros de datos directamente entre los periféricos rápidos (discos NVMe, tarjetas de red) y la memoria RAM, sin que los datos atraviesen los registros del procesador.</p>
+                        <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Mueve datos pesados directamente a la memoria sin sobrecargar a la CPU.</div>
+
+                        <h4>1.2.3.5 Canales y Procesadores de Entrada/Salida</h4>
+                        <p><strong>Definición:</strong> Procesadores secundarios especializados (comunes en servidores y mainframes) provistos de su propio repertorio de instrucciones para ejecutar secuencias complejas de E/S de forma completamente autónoma respecto al procesador anfitrión.</p>
+                        <div class="caja-en-pocas-palabras"><strong>De forma simple:</strong> Pequeños procesadores auxiliares dedicados exclusivamente a gestionar periféricos.</div>
+                    </div>
+
+                    <!-- 1.2.4 -->
+                    <h3>1.2.4 Buses</h3>
+                    <div class="tema-subnivel">
+                        <h4>1.2.4.1 Tipos de Buses</h4>
+                        <p><strong>Definición:</strong> Clasificación funcional de las líneas de comunicación:
+                        <br>• <strong>Bus de Datos:</strong> Líneas bidireccionales por donde circulan los valores binarios e instrucciones.
+                        <br>• <strong>Bus de Direcciones:</strong> Líneas unidireccionales donde la CPU define la posición física de memoria o puerto de E/S a acceder.
+                        <br>• <strong>Bus de Control:</strong> Líneas de señalización que sincronizan y regulan las operaciones (lectura, escritura, señales de reloj y habilitación).</p>
+                        <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Canales especializados: uno dice a dónde ir, otro qué dato llevar y otro qué hacer.</div>
+
+                        <h4>1.2.4.2 Estructura de los Buses</h4>
+                        <p><strong>Definición:</strong> Características técnicas y físicas de los buses: ancho del bus (número de líneas en paralelo: 32 o 64 bits), frecuencia de operación (en MHz o GHz), tasa de transferencia en GB/s, características de señalización diferencial y protocolos de sincronismo síncronos o asíncronos.</p>
+                        <div class="caja-en-pocas-palabras"><strong>En términos simples:</strong> La cantidad de pistas y la velocidad a la que viajan las señales.</div>
+
+                        <h4>1.2.4.3 Jerarquías de Buses</h4>
+                        <p><strong>Definición:</strong> Estructura en niveles escalonados que separa los componentes según su velocidad de operación: bus frontal o bus del sistema para CPU y memoria de alta velocidad, buses de expansión rápida (como PCIe para tarjetas gráficas) y buses para periféricos estándar (USB, SATA), previniendo cuellos de botella.</p>
+                        <div class="caja-en-pocas-palabras"><strong>De forma clara:</strong> Carreteras de alta velocidad para los componentes más rápidos y calles locales para periféricos estándar.</div>
+                    </div>
+
+                    <!-- 1.2.5 -->
+                    <h3>1.2.5 Interrupciones</h3>
+                    <p><strong>Definición:</strong> Mecanismo fundamental de hardware y software que suspende temporalmente el hilo de ejecución normal del procesador para atender un evento prioritario (petición de periférico, división entre cero, fallo de hardware). La CPU salva su contexto (PC y registros en la pila), ejecuta la Rutina de Servicio de Interrupción (ISR) correspondiente y, al terminar, restaura el estado previo continuando la ejecución sin errores.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Una pausa urgente y controlada para resolver un evento prioritario sin perder el hilo de lo que se estaba haciendo.</div>
+                </div>
+            </div>
+
+            <!-- PANEL UNIDAD 2 -->
+            <div class="temario-panel" id="panel-u2">
+                <h1 class="unidad-titulo">Unidad 2: <span>Estructura y Funcionamiento de la CPU</span></h1>
+                
+                <p class="intro-texto">
+                    <strong>Introducción:</strong> La Unidad Central de Procesamiento (CPU) es el núcleo operativo de la computadora. En esta unidad se analiza a fondo su organización interna, la estructura y clasificación de los registros, la ejecución paso a paso del ciclo de instrucción, las técnicas de segmentación (pipelining), los conjuntos de instrucciones (ISA), los modos de direccionamiento y el análisis de arquitecturas reales de procesadores comerciales.
+                </p>
+
+                <!-- 2.1 -->
+                <div class="tema-bloque-exacto">
+                    <h2>2.1 Organización del Procesador</h2>
+                    <p><strong>Definición:</strong> Distribución arquitectónica de los elementos operativos fundamentales que constituyen el procesador: la Unidad de Control (UC), la Unidad Aritmética Lógica (ALU), el banco de registros internos y los buses internos de la CPU. Define cómo estos módulos interactúan para capturar instrucciones de memoria, interpretarlas, acceder a operandos y emitir señales de control coordinadas.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> El diseño y organización de las partes internas que permiten al procesador funcionar como una máquina armónica.</div>
+                </div>
+
+                <!-- 2.2 -->
+                <div class="tema-bloque-exacto">
+                    <h2>2.2 Estructura de Registros</h2>
+                    <p><strong>Definición:</strong> Jerarquía de almacenamiento temporal de máxima velocidad integrada dentro del silicio de la CPU. Su función es retener datos operativos inmediatos, direcciones de memoria activas y estados del sistema, minimizando los accesos costosos a la memoria RAM.</p>
+
+                    <h3>2.2.1 Registros Visibles para el Usuario</h3>
+                    <p><strong>Definición:</strong> Registros a los cuales el programador en lenguaje ensamblador o el compilador tienen acceso directo mediante instrucciones máquina para almacenar variables y optimizar cálculos. Se dividen en:</p>
+                    <p>• <strong>Registros de Datos:</strong> También llamados de propósito general (ej. acumulador), contienen operandos para operaciones matemáticas y lógicas.
+                    <br>• <strong>Registros de Direcciones:</strong> Contienen direcciones de memoria principal o desplazamientos (punteros de segmento, punteros de pila / Stack Pointer).
+                    <br>• <strong>Registros de Índice:</strong> Utilizados para direccionamiento indexado, facilitando el recorrido de tablas, vectores y matrices en memoria.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Registros con los que el programador puede trabajar directamente mediante código.</div>
+
+                    <h3>2.2.2 Registros de Control y de Estados</h3>
+                    <p><strong>Definición:</strong> Registros reservados exclusivamente para la Unidad de Control del procesador y el sistema operativo para supervisar la ejecución de las instrucciones y el estado del hardware:</p>
+                    <p>• <strong>Contador de Programa (PC - Program Counter):</strong> Almacena la dirección de memoria de la próxima instrucción que será buscada y ejecutada.
+                    <br>• <strong>Registro de Instrucción (IR - Instruction Register):</strong> Contiene el código binario de la instrucción que se está ejecutando actualmente.
+                    <br>• <strong>Registro de Dirección de Memoria (MAR):</strong> Almacena la dirección física a la cual se accederá para lectura o escritura.
+                    <br>• <strong>Registro de Datos de Memoria (MBR / MDR):</strong> Contenedor temporal del dato leído desde memoria o pendiente de ser escrito en ella.
+                    <br>• <strong>Palabra de Estado del Programa (PSW / Flags):</strong> Conjunto de bits indicadores (banderas) que reflejan el estado del último cálculo: Cero (Z), Signo/Negativo (S), Acarreo (C), Desbordamiento (O) e interrupciones habilitadas.</p>
+                    <div class="caja-en-pocas-palabras"><strong>De forma simple:</strong> Los indicadores internos que le dicen a la CPU qué instrucción sigue y el resultado del cálculo anterior.</div>
+
+                    <h3>2.2.3 Ejemplos de Registros de CPU Reales</h3>
+                    <p><strong>Definición:</strong> Implementación física y denominación en microprocesadores comerciales de amplia difusión:</p>
+                    <p>• <strong>Arquitectura x86 / x64 (Intel y AMD):</strong> Registros de propósito general de 64 bits (RAX, RBX, RCX, RDX, RSI, RDI, R8-R15), puntero de pila (RSP), puntero base (RBP), puntero de instrucciones (RIP) y registro de banderas (RFLAGS).
+                    <br>• <strong>Arquitectura ARM:</strong> 16 registros principales (R0 a R15), donde R13 es el Stack Pointer (SP), R14 es el Link Register (LR) para retorno de subrutinas, R15 es el Program Counter (PC), y el Current Program Status Register (CPSR).
+                    <br>• <strong>Arquitectura RISC-V:</strong> 32 registros enteros generales (x0 a x31), donde x0 está cableado de forma permanente a cero absoluto.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En términos prácticos:</strong> Los nombres y tamaños exactos de los registros en procesadores de PC, consolas y teléfonos.</div>
+                </div>
+
+                <!-- 2.3 -->
+                <div class="tema-bloque-exacto">
+                    <h2>2.3 El Ciclo de Instrucción</h2>
+                    <p><strong>Definición:</strong> Secuencia continua y periódica de operaciones que realiza el procesador desde que se enciende la computadora hasta que se apaga, para ejecutar cada una de las órdenes contenidas en los programas.</p>
+
+                    <h3>2.3.1 Ciclo Fetch-Decode-Execute</h3>
+                    <p><strong>Definición:</strong> El ciclo elemental consta de tres etapas maestras:</p>
+                    <p>1. <strong>Búsqueda (Fetch):</strong> La CPU lee la instrucción en la dirección indicada por el Contador de Programa (PC), la transfiere al Registro de Instrucción (IR) e incrementa el PC para apuntar a la instrucción siguiente.
+                    <br>2. <strong>Decodificación (Decode):</strong> La Unidad de Control interpreta el código de operación (Opcode), determina qué acción se solicita e identifica la ubicación de los operandos requeridos.
+                    <br>3. <strong>Ejecución (Execute):</strong> La ALU u otra unidad funcional ejecuta la operación matemática, lógica, movimiento de memoria o salto condicional, actualizando registros y banderas.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Traer la instrucción, entender lo que pide y realizarla; proceso repetido miles de millones de veces por segundo.</div>
+
+                    <h3>2.3.2 Segmentación de Instrucciones</h3>
+                    <p><strong>Definición:</strong> Técnica de implementación (Pipelining) que subdivide el ciclo de instrucción en fases discretas que se ejecutan simultáneamente en distintas instrucciones. Permite que múltiples instrucciones se encuentren activas al mismo tiempo en el procesador. Se estudian los riesgos o conflictos que pueden detener el cauce: riesgos estructurales (falta de recursos de hardware), riesgos de datos (dependencias entre lecturas y escrituras) y riesgos de control (bifurcaciones y saltos condicionales).</p>
+                    <div class="caja-en-pocas-palabras"><strong>De forma simple:</strong> Evita que el procesador quede ocioso dividiendo el trabajo en etapas paralelas consecutivas.</div>
+
+                    <h3>2.3.3 Conjunto de Instrucciones. Características y Funciones</h3>
+                    <p><strong>Definición:</strong> La Arquitectura de Conjunto de Instrucciones (ISA, Instruction Set Architecture) representa la interfaz entre el software y el hardware físico del procesador. Define los tipos de datos soportados, los registros disponibles y el repertorio de instrucciones clasificadas en:
+                    <br>• Instrucciones de transferencia de datos (MOV, LOAD, STORE, PUSH, POP).
+                    <br>• Instrucciones aritméticas y lógicas (ADD, SUB, MUL, DIV, AND, OR, XOR, NOT).
+                    <br>• Instrucciones de control de flujo y bifurcación (JMP, BEQ, BNE, CALL, RET).
+                    <br>• Instrucciones de control del sistema e interrupciones (CLI, STI, HLT, INT, NOP).</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> El vocabulario o abecedario oficial de órdenes que entiende directamente el procesador.</div>
+
+                    <h3>2.3.4 Modos de Direccionamiento</h3>
+                    <p><strong>Definición:</strong> Métodos sintácticos y matemáticos definidos en la instrucción para especificar dónde se encuentra el operando de una instrucción:</p>
+                    <p>• <strong>Inmediato:</strong> El valor del operando está explícito dentro de la propia instrucción (ej. <code>MOV AX, 5</code>).
+                    <br>• <strong>Directo o Absoluto:</strong> La instrucción contiene la dirección de memoria exacta donde reside el operando.
+                    <br>• <strong>Por Registro:</strong> El operando se localiza dentro de un registro interno especificado.
+                    <br>• <strong>Indirecto por Registro:</strong> El registro contiene la dirección de memoria donde se encuentra el dato.
+                    <br>• <strong>Relativo e Indexado:</strong> Se suma una dirección base con un desplazamiento o registro índice, ideal para recorrer arreglos y tablas.</p>
+                    <div class="caja-en-pocas-palabras"><strong>Dicho de otra manera:</strong> Las distintas formas de indicarle a la CPU en qué cajón o casilla está el dato que necesita.</div>
+                </div>
+
+                <!-- 2.4 -->
+                <div class="tema-bloque-exacto">
+                    <h2>2.4 Casos de Estudio de CPU Reales</h2>
+                    <p><strong>Definición:</strong> Análisis técnico comparativo de microprocesadores comerciales que ejemplifican los conceptos de diseño:</p>
+                    <p>• <strong>Evolución x86 (Intel / AMD):</strong> Desde el procesador 8086 hasta los microprocesadores modernos multicore (Intel Core i7/i9 y AMD Ryzen) con ejecución fuera de orden (Out-of-Order Execution), predicción de saltos especulativa y multihilo simultáneo (SMT / Hyper-Threading).
+                    <br>• <strong>Arquitectura ARM Cortex:</strong> Diseños RISC optimizados para alta eficiencia energética por vatio, dominantes en dispositivos móviles, microcontroladores embebidos y servidores ecológicos.
+                    <br>• <strong>Casos de Vulnerabilidades Arquitectónicas:</strong> Análisis de fallos de hardware en ejecución especulativa como Meltdown y Spectre, demostrando la importancia de la seguridad a nivel microarquitectónico.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Ejemplos de procesadores reales que usamos día a día para ver cómo se aplican la teoría de registros y ciclos.</div>
+                </div>
+            </div>
+
+            <!-- PANEL UNIDAD 3 -->
+            <div class="temario-panel" id="panel-u3">
+                <h1 class="unidad-titulo">Unidad 3: <span>Arquitectura de Computadoras</span></h1>
+                
+                <p class="intro-texto">
+                    <strong>Introducción:</strong> Esta unidad se enfoca en la selección, integración y funcionamiento armónico de los componentes físicos que conforman la computadora. Abarca el análisis exhaustivo del Chip Set y sus controladores clave (CPU, buses, puertos de E/S, interrupciones, DMA, temporización, circuitos de control y video), así como las aplicaciones de almacenamiento y alimentación, concluyendo con el diseño y configuración de equipos según sus ambientes de servicio: negocios, industria y comercio electrónico.
+                </p>
+
+                <!-- 3.1 -->
+                <div class="tema-bloque-exacto">
+                    <h2>3.1 Chip Set</h2>
+                    <p><strong>Definición:</strong> Conjunto de circuitos integrados auxiliares montados directamente en la placa base (motherboard) concebidos como el centro neurálgico de comunicaciones y control. Su función es coordinar el flujo de datos entre el microprocesador y los demás subsistemas (memoria RAM, buses de expansión, interfaces de almacenamiento y periféricos de E/S). Tradicionalmente dividido en Northbridge (puente norte, encargado de subsistemas de alta velocidad) y Southbridge (puente sur, encargado de puertos y periféricos lentos); en plataformas modernas la mayoría de funciones críticas se integran en el procesador y el Platform Controller Hub (PCH).</p>
+
+                    <h3>3.1.1 Unidad Central de Procesamiento (CPU)</h3>
+                    <p><strong>Definición:</strong> Interfaz física, lógica y eléctrica del chipset con el procesador a través del socket (zócalo de conexión LGA, PGA o BGA). Incluye el módulo regulador de voltaje (VRM) para suministrar corrientes estables y limpias con regulación por fases, y enlaces dedicados de ultra alta velocidad (como Intel DMI o AMD Infinity Fabric).</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> El soporte de placa base y alimentación que permite al procesador comunicarse a máxima velocidad con el resto del sistema.</div>
+
+                    <h3>3.1.2 Controlador de Bus</h3>
+                    <p><strong>Definición:</strong> Circuito integrado encargado de arbitrar las peticiones de transferencia sobre los buses del sistema, gestionar prioridades entre componentes maestros, resolver conflictos de acceso concurrente y sincronizar las diferencias de frecuencia y ancho de banda entre buses veloces y lentos.</p>
+                    <div class="caja-en-pocas-palabras"><strong>De forma simple:</strong> El oficial de tránsito y árbitro que decide qué componente usa el bus y cuándo.</div>
+
+                    <h3>3.1.3 Puertas de Entrada Salida E/S</h3>
+                    <p><strong>Definición:</strong> Puertos y controladores de interfaz (USB 3.x/4, Thunderbolt, interfaces seriales UART, puertos de red Gigabit/10G Ethernet y pistas PCI Express) gestionados por el chipset para permitir el intercambio bidireccional de datos con dispositivos externos y tarjetas de expansión.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Las vías de entrada y salida física donde se enchufan todos los periféricos y cables.</div>
+
+                    <h3>3.1.4 Controlador de Interrupciones</h3>
+                    <p><strong>Definición:</strong> Dispositivo (evolución del clásico PIC 8259 al avanzado APIC) que recibe y centraliza las señales de solicitud de interrupción (IRQ) originadas por los periféricos de hardware, evalúa sus niveles de prioridad preprogramados y despacha la interrupción correspondiente a la CPU para su atención inmediata.</p>
+                    <div class="caja-en-pocas-palabras"><strong>Dicho de otra manera:</strong> Recibe todas las alertas de los dispositivos, las organiza por importancia y se las envía al procesador.</div>
+
+                    <h3>3.1.5 Controlador de Acceso Directo a Memoria (DMA)</h3>
+                    <p><strong>Definición:</strong> Controlador especializado (DMAC) integrado en el chipset que asume el control temporal del bus para mover ráfagas masivas de datos directamente entre periféricos rápidos (discos NVMe, tarjetas de audio o interfaces de red) y la memoria RAM, eliminando la sobrecarga sobre el procesador.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Canal exprés para mover archivos y datos grandes directo a la memoria RAM sin desgastar a la CPU.</div>
+
+                    <h3>3.1.6 Circuitos de Temporización</h3>
+                    <p><strong>Definición:</strong> Generadores de reloj maestro construidos con osciladores de cristal de cuarzo y circuitos PLL (Phase-Locked Loop), combinados con temporizadores de intervalos programables (PIT 8254, HPET) que suministran las frecuencias de reloj síncronas requeridas para coordinar cada operación y proporcionar marcas de tiempo precisas al sistema operativo.</p>
+                    <div class="caja-en-pocas-palabras"><strong>Más sencillo:</strong> El reloj y metrónomo que marca el ritmo al que laten y se sincronizan todos los componentes.</div>
+
+                    <h3>3.1.7 Circuitos de Control</h3>
+                    <p><strong>Definición:</strong> Bloques lógicos dedicados a generar y sincronizar las señales de control del sistema: señales de lectura/escritura (RD/WR), señales de reinicio (Reset), confirmación de energía estable (Power Good), habilitación de integrados (Chip Select) y gestión de estados de energía bajo el estándar ACPI (S0 a S5).</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Los interruptores lógicos que coordinan el encendido, reinicio, lectura, escritura y reposo del equipo.</div>
+
+                    <h3>3.1.8 Controles de Video</h3>
+                    <p><strong>Definición:</strong> Controladores gráficos integrados en el chipset o dentro del procesador (iGPU). Administran la memoria de video asignada (VRAM compartida), generan las señales de salida para pantallas digitales modernas (HDMI, DisplayPort) y realizan la rasterización y aceleración gráfica básica 2D y 3D.</p>
+                    <div class="caja-en-pocas-palabras"><strong>De forma simple:</strong> El circuito encargado de generar la señal de imagen para mostrarla en el monitor.</div>
+                </div>
+
+                <!-- 3.2 -->
+                <div class="tema-bloque-exacto">
+                    <h2>3.2 Aplicaciones</h2>
+                    <p><strong>Definición:</strong> Criterios de dimensionamiento y selección de subsistemas para conformar una computadora eficiente según su aplicación:</p>
+
+                    <h3>3.2.1 Entrada / Salida</h3>
+                    <p><strong>Definición:</strong> Selección orientada de periféricos e interfaces según la tarea prevista: monitores profesionales calibrados en color, dispositivos de interfaz humana (teclados mecánicos, ratones ergonómicos), digitalizadores gráficos, sensores industriales o terminales de captura de datos.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Elegir los periféricos y adaptadores adecuados para el trabajo que se va a realizar.</div>
+
+                    <h3>3.2.2 Almacenamiento</h3>
+                    <p><strong>Definición:</strong> Selección de unidades secundarias evaluando velocidad, durabilidad (TBW), costo por gigabyte y requerimientos de redundancia:
+                    <br>• <strong>Discos Duros Mecánicos (HDD):</strong> Alta capacidad masiva económica, óptimos para respaldos fríos y copias de seguridad.
+                    <br>• <strong>Unidades SSD SATA III:</strong> Almacenamiento en chips NAND Flash con transferencias de hasta 550 MB/s.
+                    <br>• <strong>Unidades NVMe M.2 (PCIe 4.0 / 5.0):</strong> Conexión directa a carriles PCIe alcanzando velocidades de lectura/escritura de más de 7,000 MB/s, ideales para sistemas operativos y edición profesional.</p>
+                    <div class="caja-en-pocas-palabras"><strong>De forma clara:</strong> Elegir entre discos mecánicos para guardar mucho o unidades SSD/NVMe para máxima velocidad.</div>
+
+                    <h3>3.2.3 Fuentes de Alimentación</h3>
+                    <p><strong>Definición:</strong> Elección técnica de la fuente de poder (PSU) en función de la potencia nominal (Wattage requerido), margen de seguridad, factor de forma (ATX, SFX), tipo de cables (no modulares, semimodulares o modulares) y certificación de eficiencia energética 80 PLUS (White, Bronze, Gold, Platinum, Titanium) para asegurar voltajes estables y protección contra sobrecorriente (OVP/OCP).</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> El corazón eléctrico que garantiza energía limpia, estable y suficiente para que los componentes no fallen.</div>
+                </div>
+
+                <!-- 3.3 -->
+                <div class="tema-bloque-exacto">
+                    <h2>3.3 Ambientes de Servicio</h2>
+                    <p><strong>Definición:</strong> Especificación y adaptación de sistemas computacionales según el entorno operativo y las demandas de disponibilidad del servicio:</p>
+
+                    <h3>3.3.1 Negocios</h3>
+                    <p><strong>Definición:</strong> Equipos destinados a labores administrativas, ofimática y gestión empresarial. Priorizan la confiabilidad cotidiana, el bajo consumo eléctrico, herramientas de seguridad corporativa (módulos TPM 2.0, cifrado BitLocker, vPro) y un bajo costo total de propiedad (TCO) con mantenimiento simplificado.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Computadoras de oficina pensadas para trabajar todo el día con bajo consumo y máxima seguridad.</div>
+
+                    <h3>3.3.2 Industria</h3>
+                    <p><strong>Definición:</strong> Computadoras de grado industrial concebidas para operar de forma ininterrumpida (24/7/365) bajo condiciones severas: vibraciones continuas, altas temperaturas, atmósferas con polvo o humedad y fuentes intensas de ruido electromagnético. Incorporan chasis sellados con disipación pasiva (fanless), componentes grado militar y puertos de control industrial (RS-232, RS-485, buses CAN).</p>
+                    <div class="caja-en-pocas-palabras"><strong>Dicho de otra manera:</strong> Equipos blindados y superresistentes para fábricas y entornos hostiles.</div>
+
+                    <h3>3.3.3 Comercio Electrónico</h3>
+                    <p><strong>Definición:</strong> Infraestructuras de servidores web y bases de datos transaccionales con alta disponibilidad (&gt;99.999%). Cuentan con fuentes de alimentación redundantes, módulos de memoria RAM con corrección de errores (ECC), arreglos de discos tolerantes a fallos (RAID 1/5/10) con cambio en caliente (hot-swap) y balanceadores de carga para atender miles de peticiones simultáneas de clientes.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Servidores de alta potencia y respaldo continuo para que las tiendas online nunca se caigan.</div>
+                </div>
+            </div>
+
+            <!-- PANEL UNIDAD 4 -->
+            <div class="temario-panel" id="panel-u4">
+                <h1 class="unidad-titulo">Unidad 4: <span>Procesamiento Paralelo</span></h1>
+                
+                <p class="intro-texto">
+                    <strong>Introducción:</strong> El procesamiento paralelo es una disciplina esencial en la arquitectura avanzada de computadoras que permite ejecutar múltiples cálculos de forma simultánea. En esta unidad se exploran los principios fundamentales de la computación paralela, la taxonomía de Flynn, las limitaciones de los sistemas secuenciales, la organización de direcciones de memoria, los sistemas multiprocesador de memoria compartida (con redes dinámicas de medio compartido y conmutadas), los multicomputadores de memoria distribuida con redes estáticas, y casos de estudio emblemáticos.
+                </p>
+
+                <!-- 4.1 -->
+                <div class="tema-bloque-exacto">
+                    <h2>4.1 Aspectos Básicos de la Computación Paralela</h2>
+                    <p><strong>Definición:</strong> Paradigma computacional donde el cálculo de problemas complejos se divide en subproblemas discretos que se ejecutan simultáneamente en múltiples unidades de procesamiento (núcleos o nodos). Su objetivo primordial es reducir drásticamente el tiempo de ejecución (Speedup) y superar los límites físicos de disipación térmica y frecuencia de reloj de los procesadores individuales. Se analiza la <strong>Ley de Amdahl</strong> (que modela el límite de aceleración en función de la fracción secuencial) y la <strong>Ley de Gustafson</strong> (escalabilidad con tamaños de problema mayores).</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Repartir una tarea grande entre muchos procesadores para resolverla mucho más rápido.</div>
+                </div>
+
+                <!-- 4.2 -->
+                <div class="tema-bloque-exacto">
+                    <h2>4.2 Tipos de Computación Paralela</h2>
+                    <p><strong>Definición:</strong> Análisis de las diversas formas en que el paralelismo puede implementarse según el flujo de datos, las secuencias de instrucciones y la organización de la memoria.</p>
+
+                    <h3>4.2.1 Clasificación</h3>
+                    <p><strong>Definición:</strong> La <strong>Taxonomía de Flynn</strong> (1966), estándar universal que clasifica los sistemas en cuatro categorías según el número de flujos de instrucciones y flujos de datos concurrentes:</p>
+                    <p>• <strong>SISD (Single Instruction, Single Data):</strong> Una sola instrucción procesa un solo flujo de datos; modelo secuencial clásico Von Neumann.
+                    <br>• <strong>SIMD (Single Instruction, Multiple Data):</strong> Una única instrucción se aplica a múltiples elementos de datos simultáneamente; base de los procesadores vectoriales y GPUs modernas.
+                    <br>• <strong>MISD (Multiple Instruction, Single Data):</strong> Múltiples instrucciones procesan el mismo flujo de datos; utilizado en sistemas altamente especializados y redundantes para tolerancia crítica a fallos (ej. aviónica y aeroespacial).
+                    <br>• <strong>MIMD (Multiple Instruction, Multiple Data):</strong> Múltiples procesadores autónomos ejecutan diferentes programas sobre distintos conjuntos de datos; arquitectura predominante en CPUs multinúcleo, servidores y supercomputadoras.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> La clasificación oficial de computadoras según cómo combinan instrucciones y datos.</div>
+
+                    <h3>4.2.2 Arquitectura de Computadores Secuenciales</h3>
+                    <p><strong>Definición:</strong> Análisis del modelo tradicional de procesamiento secuencial de un solo hilo y las razones que motivaron la transición obligada hacia el paralelismo: el «muro de la frecuencia» (imposibilidad de seguir aumentando los GHz debido a la disipación térmica y fugas de corriente) y el «cuello de botella de Von Neumann» originado por la lentitud relativa del acceso a la memoria RAM frente a la velocidad del procesador.</p>
+                    <div class="caja-en-pocas-palabras"><strong>De forma simple:</strong> Las computadoras tradicionales de un solo núcleo llegaron a su límite físico de velocidad, haciendo necesario el uso de múltiples núcleos.</div>
+
+                    <h3>4.2.3 Organización de Direcciones de Memoria</h3>
+                    <p><strong>Definición:</strong> Estructuración del direccionamiento lógico en arquitecturas paralelas. Se distinguen dos grandes enfoques:</p>
+                    <p>• <strong>Espacio de Direccionamiento Global Único:</strong> Todos los procesadores comparten un único mapa de memoria; cualquier procesador puede referenciar cualquier byte mediante un puntero común.
+                    <br>• <strong>Espacio de Direccionamiento Dividido / Local:</strong> Cada procesador posee su propio mapa de memoria privado e independiente; los datos remotos deben solicitarse explícitamente a través de protocolos de paso de mensajes.</p>
+                    <div class="caja-en-pocas-palabras"><strong>Dicho de otra manera:</strong> Determina si todos los procesadores comparten una misma libreta de direcciones o si cada uno tiene su libreta privada.</div>
+                </div>
+
+                <!-- 4.3 -->
+                <div class="tema-bloque-exacto">
+                    <h2>4.3 Sistema de Memoria (Compartida) Multiprocesadores</h2>
+                    <p><strong>Definición:</strong> Sistemas arquitectónicos fuertemente acoplados (SMP - Symmetric Multiprocessing) donde todos los procesadores o núcleos tienen acceso directo a un espacio de memoria física centralizada mediante buses o redes de interconexión. Se clasifican en UMA (Uniform Memory Access, mismo tiempo de acceso para todos los núcleos) y NUMA (Non-Uniform Memory Access, acceso más rápido a memoria local que a memoria remota). Requieren protocolos de coherencia de caché (como MESI y MOESI) para evitar inconsistencias en datos compartidos.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Varios procesadores que comparten y leen la misma memoria RAM central.</div>
+
+                    <h3>4.3.1 Redes de Interconexión Dinámica (Indirecta)</h3>
+                    <p><strong>Definición:</strong> Redes de comunicación compuestas por conmutadores e interruptores lógicos programables donde los enlaces entre procesadores y módulos de memoria se establecen de forma flexible y temporal a petición de los dispositivos:</p>
+                    <div class="tema-subnivel">
+                        <h4>• Medio Compartido</h4>
+                        <p><strong>Definición:</strong> Un bus común o anillo compartido por todos los nodos procesadores y bancos de memoria. Es de bajo costo y simple de implementar, pero produce contención y cuellos de botella cuando el número de procesadores aumenta (escalabilidad limitada).</p>
+                        
+                        <h4>• Conmutadas</h4>
+                        <p><strong>Definición:</strong> Conexiones establecidas a través de matrices de conmutación cruzada (<em>Crossbar Switch</em>) y redes multietapa (como redes Omega, Benes o Butterfly). Permiten múltiples comunicaciones simultáneas entre diferentes procesadores y memorias sin interferirse, proporcionando alto ancho de banda y escalabilidad.</p>
+                    </div>
+                    <div class="caja-en-pocas-palabras"><strong>De forma clara:</strong> Conexiones inteligentes con conmutadores que crean caminos dinámicos para que los datos no choquen.</div>
+                </div>
+
+                <!-- 4.4 -->
+                <div class="tema-bloque-exacto">
+                    <h2>4.4 Sistema de Memoria Distribuida Multicomputadores</h2>
+                    <p><strong>Definición:</strong> Sistemas arquitectónicos débilmente acoplados constituidos por múltiples computadoras o nodos de cómputo autónomos e independientes, cada uno provisto de su propia CPU y su propia memoria RAM local. Los procesadores no pueden acceder directamente a la memoria de otro nodo; toda interacción e intercambio de información se realiza explícitamente enviando paquetes de datos a través de una red de comunicación de alta velocidad utilizando el estándar MPI (Message Passing Interface).</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Muchas computadoras independientes conectadas por red que trabajan en equipo pasándose mensajes.</div>
+
+                    <h3>4.4.1 Redes de Interconexión Estáticas</h3>
+                    <p><strong>Definición:</strong> Topologías físicas fijas con enlaces directos punto a punto cableados entre los nodos de procesamiento. No cambian durante el funcionamiento del sistema. Las principales topologías analizadas son:</p>
+                    <p>• <strong>Lineal y Anillo (Ring):</strong> Nodos enlazados en cadena o en circuito cerrado circular.
+                    <br>• <strong>Malla 2D (Mesh):</strong> Cuadrícula bidimensional donde cada nodo se conecta con sus vecinos norte, sur, este y oeste.
+                    <br>• <strong>Toro (Torus):</strong> Malla 2D o 3D con conexiones envolventes en los extremos para reducir el diámetro de la red.
+                    <br>• <strong>Árbol (Tree) y Fat-Tree:</strong> Jerarquía ramificada con enlaces de mayor ancho de banda cerca de la raíz.
+                    <br>• <strong>Hipercubo (Hypercube):</strong> Estructura geométrica de n dimensiones donde cada nodo se enlaza con <em>n</em> vecinos, ofreciendo baja latencia y alta conectividad.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> La forma geométrica fija en que se cablean los nodos entre sí (anillos, mallas o cubos).</div>
+                </div>
+
+                <!-- 4.5 -->
+                <div class="tema-bloque-exacto">
+                    <h2>4.5 Casos para Estudios</h2>
+                    <p><strong>Definición:</strong> Análisis de implementaciones y proyectos representativos de procesamiento paralelo en la industria y la ciencia:</p>
+                    <p>• <strong>Supercomputadoras del ranking TOP500:</strong> Estudio de arquitecturas como <em>Frontier</em> (Oak Ridge National Laboratory), la primera en romper la barrera de la exaescala (&gt; 1.1 ExaFLOPS), combinando miles de procesadores AMD EPYC y aceleradores GPU AMD Instinct.
+                    <br>• <strong>Computación Masiva en GPUs (GPGPU):</strong> El modelo de ejecución paralela masiva SIMT (Single Instruction, Multiple Threads) con NVIDIA CUDA para acelerar simulaciones científicas, gráficos y entrenamiento de modelos de Inteligencia Artificial (Redes Neuronales y LLMs).
+                    <br>• <strong>Clústeres Beowulf y Cómputo en la Nube:</strong> Construcción de clústeres de computación de alto rendimiento (HPC) a partir de hardware comercial y software libre.</p>
+                    <div class="caja-en-pocas-palabras"><strong>En pocas palabras:</strong> Las supercomputadoras más potentes del planeta y tarjetas gráficas que demuestran el poder del procesamiento paralelo en la vida real.</div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- =========================================
+         MODAL INTERACTIVO PARA VISUALIZAR DOCUMENTOS
+         ========================================= -->
+    <div class="modal-overlay" id="modalVisor" onclick="cerrarModalFondo(event)">
+        <div class="modal-caja">
+            <div class="modal-header">
+                <div class="modal-header-info">
+                    <h3 id="docTitulo">Visualizador de Documento</h3>
+                    <p id="docSubtitulo">Instituto Tecnológico de Saltillo</p>
+                </div>
+                <button class="modal-cerrar-btn" onclick="cerrarModal()" title="Cerrar la vista">&times;</button>
+            </div>
+
+            <div class="modal-body" id="modalCuerpo">
+                <div class="visor-laptop-barra">
+                    <span class="info-archivo">📄 Archivo: <strong id="docNombreArchivo">documentos/reporte.pdf</strong></span>
+                    <span style="font-size: 0.8rem; color: #888;">Archivo vinculado desde tu laptop</span>
+                </div>
+                <iframe src="" class="marco-visor-documento" id="docIframe" title="Visor de Documento">
+                    <p style="padding: 20px; color: #fff;">Tu navegador no permite la vista previa incrustada. Usa el botón "Ver Documento" para abrirlo.</p>
+                </iframe>
+            </div>
+
+            <div class="modal-footer">
+                <div style="font-size: 0.82rem; color: #888;">
+                    Instituto Tecnológico de Saltillo • ISC
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn-accion-modal btn-modal-dorado" onclick="accionVerDocumento()">
+                        Ver Documento
+                    </button>
+                    <button class="btn-accion-modal btn-modal-cerrar" onclick="cerrarModal()">
+                        Cerrar la Vista
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIE DE PÁGINA CON LOGOS TRANSPARENTES -->
+    <footer>
+        <div class="footer-logos">
+            <img src="assets/logo-tecnm.png" alt="TecNM">
+            <img src="assets/logo-its.png" alt="ITS">
+        </div>
+        <p>&copy; 2026 <span>Ana Sofía García López</span> • Instituto Tecnológico de Saltillo</p>
+        <p>Ingeniería en Sistemas Computacionales • Arquitectura de Computadoras</p>
+        <p style="margin-top: 10px; font-size: 0.8rem; color: #666666;">
+            🔓 Proyecto de Dominio Público • Código Abierto para Fines Educativos
+        </p>
+    </footer>
+
+    <!-- =========================================
+         SCRIPTS: TEMARIO Y VISOR DE LAPTOP
+         ========================================= -->
+    <script>
+        /* =========================================================================
+           💻 CONFIGURACIÓN: INTEGRA TUS TRABAJOS DESDE TU LAPTOP
+           ========================================================================= */
+        const MIS_DOCUMENTOS_LAPTOP = {
+            // --- 4 PRÁCTICAS ---
+            practica1: "documentos/practica1.pdf",
+            practica2: "documentos/practica2.pdf",
+            practica3: "documentos/practica3.pdf",
+            practica4: "documentos/practica4.pdf",
+
+            // --- 4 TAREAS ---
+            tarea1: "documentos/tarea1.pdf",
+            tarea2: "documentos/tarea2.pdf",
+            tarea3: "documentos/tarea3.pdf",
+            tarea4: "documentos/tarea4.pdf"
+        };
+
+        const TITULOS_DOCUMENTOS = {
+            practica1: { titulo: "Práctica 1", subtitulo: "Reporte de la Práctica 1" },
+            practica2: { titulo: "Práctica 2", subtitulo: "Reporte de la Práctica 2" },
+            practica3: { titulo: "Práctica 3", subtitulo: "Reporte de la Práctica 3" },
+            practica4: { titulo: "Práctica 4", subtitulo: "Reporte de la Práctica 4" },
+            tarea1: { titulo: "Tarea 1", subtitulo: "Diseño de equipos de cómputo" },
+            tarea2: { titulo: "Tarea 2", subtitulo: "Gamas de equipos de cómputo" },
+            tarea3: { titulo: "Tarea 3", subtitulo: "Procesadores" },
+            tarea4: { titulo: "Tarea 4", subtitulo: "Cotización de equipos de cómputo" }
+        };
+
+        let documentoActivoId = null;
+
+        // Abrir el modal visor
+        function abrirDocumento(idDoc) {
+            documentoActivoId = idDoc;
+            const info = TITULOS_DOCUMENTOS[idDoc] || { titulo: "Documento", subtitulo: "Detalles" };
+            const ruta = MIS_DOCUMENTOS_LAPTOP[idDoc] || "";
+
+            document.getElementById("docTitulo").innerText = info.titulo;
+            document.getElementById("docSubtitulo").innerText = info.subtitulo;
+            document.getElementById("docNombreArchivo").innerText = ruta;
+            document.getElementById("docIframe").src = ruta;
+
+            const modal = document.getElementById("modalVisor");
+            modal.classList.add("activo");
+            document.body.style.overflow = "hidden";
+        }
+
+        // Acción "Ver Documento" -> Abre el PDF en pestaña nueva
+        function accionVerDocumento() {
+            if (!documentoActivoId) return;
+            const ruta = MIS_DOCUMENTOS_LAPTOP[documentoActivoId];
+            if (ruta) {
+                window.open(ruta, "_blank");
+            }
+        }
+
+        // Cerrar modal
+        function cerrarModal() {
+            const modal = document.getElementById("modalVisor");
+            modal.classList.remove("activo");
+            document.body.style.overflow = "auto";
+            document.getElementById("docIframe").src = "";
+        }
+
+        function cerrarModalFondo(e) {
+            if (e.target.id === "modalVisor") {
+                cerrarModal();
+            }
+        }
+
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "Escape") {
+                cerrarModal();
+            }
+        });
+
+        // Cambiar pestañas del Temario
+        function cambiarTab(num) {
+            const btns = document.querySelectorAll('.tab-btn');
+            btns.forEach((b, idx) => {
+                if (idx === (num - 1)) b.classList.add('activo');
+                else b.classList.remove('activo');
+            });
+
+            const panels = document.querySelectorAll('.temario-panel');
+            panels.forEach((p, idx) => {
+                if (idx === (num - 1)) p.classList.add('activo');
+                else p.classList.remove('activo');
+            });
+        }
+
+        // Navegar a unidad desde las tarjetas superiores
+        function irATemario(num) {
+            cambiarTab(num);
+            const seccion = document.getElementById('temario-completo');
+            if (seccion) {
+                seccion.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    </script>
+
+</body>
+</html>
